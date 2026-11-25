@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Integrate your Android icon pack dashboard with Win-X Launcher Standard, Ultimate, and Foldables. Check availability, send the Apply intent, and handle the result in Java.">
+  <meta name="theme-color" content="#09182d">
+  <title>Icon Pack Integration for Win-X Launcher | Internity Labs</title>
+  <link rel="canonical" href="https://www.internitylabs.com/icon-pack-integration.html">
+  <link rel="icon" href="img/favicon.png" type="image/png">
+  <link rel="stylesheet" href="css/winx.css">
+  <style>
+    .developer-guide { max-width: 55rem; }
+    .developer-guide section + section { margin-top: 2.5rem; }
+    .developer-guide code { overflow-wrap: anywhere; }
+    .developer-guide pre {
+      padding: 1rem;
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: .65rem;
+      background: var(--paper);
+    }
+    .developer-guide pre code { overflow-wrap: normal; }
+    .developer-guide table { width: 100%; border-collapse: collapse; text-align: left; }
+    .developer-guide th, .developer-guide td {
+      padding: .6rem .35rem;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    .developer-guide ol li + li { margin-top: .65rem; }
+    .example-preview { margin: 1.25rem 0; }
+    .example-preview figcaption { margin-bottom: .75rem; }
+    .example-screen {
+      max-width: 23rem;
+      padding: .75rem;
+      border: 1px solid var(--line);
+      border-radius: .65rem;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Roboto, Arial, sans-serif;
+    }
+    .example-button {
+      padding: .65rem .5rem;
+      margin: 0 0 .4rem;
+      border-radius: .25rem;
+      background: #e0e0e0;
+      color: #202124;
+      text-align: center;
+      font-size: .875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .example-button:last-child { margin-bottom: 0; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="wordmark" href="index.html">Internity Labs</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="products.html">Products</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="wrap developer-guide">
+        <h1 id="page-title">Icon pack integration for Win-X Launcher</h1>
+        <p class="hero-subtitle">Let users apply your icon pack from your Android dashboard.</p>
+        <p class="hero-copy">Use the same Apply action for Standard, Ultimate, and Foldables. Check whether the installed edition handles it so your dashboard also works with older builds.</p>
+      </div>
+    </section>
+    <div class="section">
+      <div class="wrap developer-guide">
+        <section aria-labelledby="editions-title">
+          <h2 id="editions-title">Launcher package IDs</h2>
+          <p>Pass the chosen edition’s application ID to <code>Intent.setPackage()</code>. Use the exact capitalization shown.</p>
+          <p>Direct Apply is planned to become available starting with the versions below. Check whether the intent resolves on the user’s device before offering Direct Apply, including during the rollout.</p>
+          <table aria-labelledby="editions-title">
+            <thead>
+              <tr><th scope="col">Edition</th><th scope="col">Application ID</th><th scope="col">Planned first supported version</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Win-X Launcher (Standard)</th><td><code>com.InternityLabs.Launcher.WinX</code></td><td>34.1</td></tr>
+              <tr><th scope="row">Win-X Launcher Ultimate</th><td><code>com.InternityLabs.Launcher.WinX.Ultimate</code></td><td>11.7</td></tr>
+              <tr><th scope="row">Win-X Launcher for Foldables</th><td><code>com.InternityLabs.Launcher.WinX.Foldables</code></td><td>11.7</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section aria-labelledby="contract-title">
+          <h2 id="contract-title">Apply intent</h2>
+          <dl>
+            <dt><strong>Action</strong></dt>
+            <dd><code>com.InternityLabs.Launcher.WinX.intent.action.APPLY_ICON_PACK</code></dd>
+            <dt><strong>Required String extra</strong></dt>
+            <dd><code>com.InternityLabs.Launcher.WinX.intent.extra.ICON_PACK_PACKAGE</code></dd>
+            <dt><strong>Extra value</strong></dt>
+            <dd>Your installed icon pack app’s application ID, typically <code>getPackageName()</code> in its dashboard activity.</dd>
+          </dl>
+          <p>Win-X shows its confirmation over the dashboard. <code>RESULT_OK</code> means the requested pack is selected and returns its package ID in the same String extra. <code>RESULT_CANCELED</code> covers dismissal, an invalid pack, or an unsuccessful apply. Keep the dashboard’s existing status when the request is canceled.</p>
+        </section>
+
+        <section id="manual-setup" aria-labelledby="manual-title">
+          <h2 id="manual-title">Apply an icon pack manually</h2>
+          <p>You can show these steps in your dashboard for any Win-X edition when Direct Apply is unavailable.</p>
+          <ol>
+            <li>Install the icon pack on the same device as Win-X Launcher.</li>
+            <li>Open the Win-X Launcher edition you use.</li>
+            <li>Open <strong>Start → Personalize → Icon packs</strong>.</li>
+            <li>Select the icon pack by name, then confirm the launcher restart if prompted.</li>
+          </ol>
+        </section>
+
+        <section aria-labelledby="steps-title">
+          <h2 id="steps-title">Integrate your dashboard</h2>
+          <ol>
+            <li><strong>Declare package visibility.</strong> Add these entries under <code>&lt;manifest&gt;</code> for package lookup on Android 11 and later. Merge the package entries into an existing <code>&lt;queries&gt;</code> element if you have one.</li>
+            <li><strong>Check support for that edition.</strong> Build the intent with the action and target package, then call <code>PackageManager.resolveActivity()</code> with <code>MATCH_DEFAULT_ONLY</code>. The lookup only checks Android’s registered activities. Use the result to choose which button or instructions to show.</li>
+            <li><strong>Launch on the user’s tap.</strong> If the action resolves, add the pack package extra and launch the activity for a result. Handle a launch failure in case the launcher changes after the lookup.</li>
+            <li><strong>Offer <a href="#manual-setup">manual setup</a> if needed.</strong> Show the instructions in your dashboard if the intent doesn’t resolve for the selected edition or if the activity fails to launch.</li>
+          </ol>
+          <h3>Manifest entries</h3>
+          <pre tabindex="0" aria-label="Android package visibility example"><code class="language-xml">&lt;queries&gt;
+    &lt;package android:name="com.InternityLabs.Launcher.WinX" /&gt;
+    &lt;package android:name="com.InternityLabs.Launcher.WinX.Ultimate" /&gt;
+    &lt;package android:name="com.InternityLabs.Launcher.WinX.Foldables" /&gt;
+&lt;/queries&gt;</code></pre>
+          <p>For Win-X to list your pack, keep a supported icon-pack activity filter and usable <code>appfilter.xml</code> mappings with matching drawables. For example, Win-X recognizes the <code>org.adw.launcher.THEMES</code> action declared by a pack activity.</p>
+        </section>
+
+        <section aria-labelledby="java-title">
+          <h2 id="java-title">Copyable Java example</h2>
+          <figure class="example-preview">
+            <figcaption><strong>What the example screen looks like.</strong> In this illustration, Standard and Ultimate handle the Apply intent. Foldables shows the manual setup option. Android’s theme determines the exact styling.</figcaption>
+            <div class="example-screen">
+              <p class="example-button">Apply to Standard</p>
+              <p class="example-button">Apply to Ultimate</p>
+              <p class="example-button">Manual setup for Foldables</p>
+            </div>
+          </figure>
+          <p>Save this as <code>WinXIconPackExampleActivity.java</code> under <code>com/example/iconpack/integration</code> in your icon pack app. The package declared in this Java file is just its source namespace. The request reads the actual app ID from Android.</p>
+          <p>Add the manifest queries above and register this sample inside your app’s <code>&lt;application&gt;</code>. To try it from your dashboard activity, import <code>com.example.iconpack.integration.WinXIconPackExampleActivity</code> and call <code>startActivity(new Intent(this, WinXIconPackExampleActivity.class))</code>. If you already have an Apply screen, you can reuse the lookup, launch, and result logic there.</p>
+          <pre tabindex="0" aria-label="Example activity manifest registration"><code class="language-xml">&lt;activity
+    android:name="com.example.iconpack.integration.WinXIconPackExampleActivity"
+    android:exported="false" /&gt;</code></pre>
+          <pre tabindex="0" aria-label="Complete Java activity example"><code class="language-java">package com.example.iconpack.integration;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+@SuppressWarnings("deprecation") // Framework activity results keep this example dependency-free.
+public final class WinXIconPackExampleActivity extends Activity {
+    private static final String ACTION =
+            "com.InternityLabs.Launcher.WinX.intent.action.APPLY_ICON_PACK";
+    private static final String PACK_EXTRA =
+            "com.InternityLabs.Launcher.WinX.intent.extra.ICON_PACK_PACKAGE";
+
+    private static final String STANDARD = "com.InternityLabs.Launcher.WinX";
+    private static final String ULTIMATE = "com.InternityLabs.Launcher.WinX.Ultimate";
+    private static final String FOLDABLES = "com.InternityLabs.Launcher.WinX.Foldables";
+
+    private static final int APPLY_REQUEST = 100;
+    private TextView status;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        addEdition(content, "Standard", STANDARD);
+        addEdition(content, "Ultimate", ULTIMATE);
+        addEdition(content, "Foldables", FOLDABLES);
+
+        status = new TextView(this);
+        content.addView(status);
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(content);
+        setContentView(scroll);
+    }
+
+    private void addEdition(LinearLayout content, String name, String launcherPackage) {
+        Button button = new Button(this);
+        boolean supported = resolves(newApplyIntent(launcherPackage));
+        button.setText(supported ? "Apply to " + name : "Manual setup for " + name);
+        button.setOnClickListener(view -&gt; applyTo(launcherPackage));
+        content.addView(button);
+    }
+
+    private Intent newApplyIntent(String launcherPackage) {
+        return new Intent(ACTION).setPackage(launcherPackage);
+    }
+
+    private boolean resolves(Intent intent) {
+        return getPackageManager().resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)
+                != null;
+    }
+
+    private void applyTo(String launcherPackage) {
+        Intent request = newApplyIntent(launcherPackage);
+        if (resolves(request)) {
+            request.putExtra(PACK_EXTRA, getPackageName());
+            try {
+                startActivityForResult(request, APPLY_REQUEST);
+                return;
+            } catch (ActivityNotFoundException | SecurityException unavailable) {
+                // The launcher may have changed since the lookup.
+            }
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle("Apply the icon pack manually")
+                .setMessage("Open the Win-X edition you use, then go to Start → Personalize "
+                        + "→ Icon packs, select this pack, and confirm a restart if prompted.")
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == APPLY_REQUEST &amp;&amp; resultCode == RESULT_OK &amp;&amp; data != null) {
+            String appliedPack = data.getStringExtra(PACK_EXTRA);
+            if (getPackageName().equals(appliedPack)) {
+                status.setText("Applied " + appliedPack);
+            }
+        }
+    }
+}</code></pre>
+          <p>The example uses framework activity results for easy copying. If your app already uses AndroidX, you can send the same intent with <code>ActivityResultContracts.StartActivityForResult</code>. <a href="https://developer.android.com/training/basics/intents/result">Android activity results documentation</a>.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>&copy; Internity Labs</p>
+      <a href="contact.html">Contact Internity Labs</a>
+    </div>
+  </footer>
+</body>
+</html>
