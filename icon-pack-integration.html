@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Integrate your Android icon pack dashboard with Win-X Launcher Standard, Ultimate, and Foldables. Check availability, send the Apply intent, and handle the result in Java.">
+  <meta name="description" content="Integrate your Android icon pack dashboard with Win-X Launcher Standard, Ultimate, and Foldables. Send the Apply intent, handle Java activity results, and supply static icons, dynamic calendars and clocks, and bundled wallpapers.">
   <meta name="theme-color" content="#09182d">
   <title>Icon Pack Integration for Win-X Launcher | Internity Labs</title>
   <link rel="canonical" href="https://www.internitylabs.com/icon-pack-integration.html">
@@ -80,15 +80,15 @@
         <section aria-labelledby="editions-title">
           <h2 id="editions-title">Launcher package IDs</h2>
           <p>Pass the chosen edition’s application ID to <code>Intent.setPackage()</code>. Use the exact capitalization shown.</p>
-          <p>Direct Apply is planned to become available starting with the versions below. Check whether the intent resolves on the user’s device before offering Direct Apply, including during the rollout.</p>
+          <p>This guide was checked against the November 30, 2026 launcher source: Standard <strong>34.4</strong>, Ultimate <strong>12.0</strong>, and Foldables <strong>12.0</strong>. These are source versions, not a guarantee of availability on every device. Check whether the intent resolves before offering Direct Apply.</p>
           <table aria-labelledby="editions-title">
             <thead>
-              <tr><th scope="col">Edition</th><th scope="col">Application ID</th><th scope="col">Planned first supported version</th></tr>
+              <tr><th scope="col">Edition</th><th scope="col">Application ID</th><th scope="col">Reviewed source version</th></tr>
             </thead>
             <tbody>
-              <tr><th scope="row">Win-X Launcher (Standard)</th><td><code>com.InternityLabs.Launcher.WinX</code></td><td>34.2</td></tr>
-              <tr><th scope="row">Win-X Launcher Ultimate</th><td><code>com.InternityLabs.Launcher.WinX.Ultimate</code></td><td>11.8</td></tr>
-              <tr><th scope="row">Win-X Launcher for Foldables</th><td><code>com.InternityLabs.Launcher.WinX.Foldables</code></td><td>11.8</td></tr>
+              <tr><th scope="row">Win-X Launcher (Standard)</th><td><code>com.InternityLabs.Launcher.WinX</code></td><td>34.4</td></tr>
+              <tr><th scope="row">Win-X Launcher Ultimate</th><td><code>com.InternityLabs.Launcher.WinX.Ultimate</code></td><td>12.0</td></tr>
+              <tr><th scope="row">Win-X Launcher for Foldables</th><td><code>com.InternityLabs.Launcher.WinX.Foldables</code></td><td>12.0</td></tr>
             </tbody>
           </table>
         </section>
@@ -103,7 +103,8 @@
             <dt><strong>Extra value</strong></dt>
             <dd>Your installed icon pack app’s application ID, typically <code>getPackageName()</code> in its dashboard activity.</dd>
           </dl>
-          <p>Win-X shows its confirmation over the dashboard. <code>RESULT_OK</code> means the requested pack is selected and returns its package ID in the same String extra. <code>RESULT_CANCELED</code> covers dismissal, an invalid pack, or an unsuccessful apply. Keep the dashboard’s existing status when the request is canceled.</p>
+          <p>Win-X shows a confirmation over the dashboard using the target workspace’s appearance. After confirmation, it saves the pack for the target display profile and requests an icon refresh. In Foldables split view, it targets the visible Win-X split workspace on the same display. Applying a pack does not set every display profile at once.</p>
+          <p><code>RESULT_OK</code> means the requested pack is selected, including when it was already selected, and returns its package ID in the same String extra. <code>RESULT_CANCELED</code> covers dismissal, an invalid or disabled pack, an unsuccessful apply, or another pending confirmation. Keep the dashboard’s existing status when the request is canceled. Success confirms selection; it does not guarantee that the pack supplies artwork for every app.</p>
         </section>
 
         <section id="manual-setup" aria-labelledby="manual-title">
@@ -131,7 +132,52 @@
     &lt;package android:name="com.InternityLabs.Launcher.WinX.Ultimate" /&gt;
     &lt;package android:name="com.InternityLabs.Launcher.WinX.Foldables" /&gt;
 &lt;/queries&gt;</code></pre>
-          <p>For Win-X to list your pack, keep a supported icon-pack activity filter and usable <code>appfilter.xml</code> mappings with matching drawables. For example, Win-X recognizes the <code>org.adw.launcher.THEMES</code> action declared by a pack activity.</p>
+          <p>For Win-X to list your pack, declare a supported icon-pack activity filter and supply recognizable icon resources. The next section shows a minimal discovery filter and mapping.</p>
+        </section>
+
+        <section id="pack-resources" aria-labelledby="resources-title">
+          <h2 id="resources-title">Icon pack discovery and artwork</h2>
+          <p>The Apply intent selects an installed pack; your dashboard must still declare the pack so Win-X can discover it. Add this filter to an exported pack activity, merging it with your dashboard’s existing declarations as needed:</p>
+          <pre tabindex="0" aria-label="Icon pack discovery filter"><code class="language-xml">&lt;intent-filter&gt;
+    &lt;action android:name="org.adw.launcher.THEMES" /&gt;
+    &lt;category android:name="android.intent.category.DEFAULT" /&gt;
+&lt;/intent-filter&gt;</code></pre>
+          <p>Win-X also recognizes several established dashboard declarations, including Nova, GO, Lawnchair, and Apex’s <code>android.intent.action.MAIN</code> plus <code>com.anddoes.launcher.THEME</code> category. One supported declaration is sufficient. Win-X does not scan every installed app’s resources by default.</p>
+          <p>Supply <code>appfilter.xml</code> as <code>res/xml/appfilter.xml</code>, <code>res/raw/appfilter.xml</code>, or <code>assets/appfilter.xml</code>, in that lookup order. Use the target app’s launch activity component and drawable names from your own pack:</p>
+          <pre tabindex="0" aria-label="Static appfilter mapping"><code class="language-xml">&lt;resources&gt;
+    &lt;item component="ComponentInfo{com.example.app/com.example.app.MainActivity}"
+        drawable="example_app" /&gt;
+&lt;/resources&gt;</code></pre>
+          <p>For normal discovery, a pack without a <code>config_iconpack</code> boolean needs a usable mapping, calendar image, or <code>iconback</code>, <code>iconmask</code>, or <code>iconupon</code> drawable. An explicit <code>config_iconpack=false</code> excludes the pack. A true marker preserves legacy eligibility, but artwork still needs valid resources. Win-X also reads <code>scale</code> metadata for fallback composition.</p>
+        </section>
+
+        <section id="dynamic-icons" aria-labelledby="dynamic-title">
+          <h2 id="dynamic-title">Dynamic calendars and clocks</h2>
+          <p>Current launcher code supports these optional entries in the same app filter. Older builds may use only your static mappings, so keep a static fallback.</p>
+          <h3>Calendar icons</h3>
+          <pre tabindex="0" aria-label="Dynamic calendar mapping"><code class="language-xml">&lt;calendar
+    component="ComponentInfo{com.example.calendar/com.example.calendar.MainActivity}"
+    prefix="calendar_day_" /&gt;</code></pre>
+          <p>Provide drawables named <code>calendar_day_1</code> through <code>calendar_day_31</code>. Win-X appends the unpadded local day to the prefix and matches the exact launch activity. Missing day artwork falls back to the static mapping or the normal icon.</p>
+          <h3>Clock icons</h3>
+          <pre tabindex="0" aria-label="Dynamic clock mapping"><code class="language-xml">&lt;item component="ComponentInfo{com.example.clock/com.example.clock.MainActivity}"
+    drawable="clock_face" /&gt;
+&lt;dynamic-clock drawable="clock_face"
+    hourLayerIndex="1" minuteLayerIndex="2" secondLayerIndex="3"
+    defaultHour="0" defaultMinute="0" defaultSecond="0" /&gt;</code></pre>
+          <p>The drawable must provide the indexed hand layers; adjust the zero-based indices and default hand positions to match your artwork. A painted clock PNG alone remains static. Win-X advances visible hands at local three-minute boundaries and catches up after visibility, time, or timezone changes. The second hand stays at 12. Clock updates stop while the screen is off or no dynamic icons are visible. Folder preview composites use static artwork.</p>
+        </section>
+
+        <section id="wallpapers" aria-labelledby="wallpapers-title">
+          <h2 id="wallpapers-title">Bundled icon pack wallpapers</h2>
+          <p>Win-X can browse bundled pack wallpapers for a single background or a slideshow. A simple resource catalog uses an array named <code>wallpapers</code> in <code>res/values</code>:</p>
+          <pre tabindex="0" aria-label="Bundled wallpaper array"><code class="language-xml">&lt;resources&gt;
+    &lt;array name="wallpapers"&gt;
+        &lt;item&gt;@drawable/wallpaper_one&lt;/item&gt;
+        &lt;item&gt;@drawable/wallpaper_two&lt;/item&gt;
+    &lt;/array&gt;
+&lt;/resources&gt;</code></pre>
+          <p>Local asset catalogs are also supported at <code>assets/wallpapers/wallpapers.json</code>, or through local asset paths declared by <code>wallpapers_json_urls</code> or <code>json_url</code>. Catalog items can name local images and thumbnails with <code>local_url</code> and <code>local_thumbnail</code>. Remote-only wallpaper catalogs are not downloaded by this integration. Applying icons from the dashboard does not automatically apply a wallpaper.</p>
         </section>
 
         <section aria-labelledby="java-title">
@@ -242,6 +288,17 @@ public final class WinXIconPackExampleActivity extends Activity {
     }
 }</code></pre>
           <p>The example uses framework activity results for easy copying. If your app already uses AndroidX, you can send the same intent with <code>ActivityResultContracts.StartActivityForResult</code>. <a href="https://developer.android.com/training/basics/intents/result">Android activity results documentation</a>.</p>
+        </section>
+        <section aria-labelledby="troubleshooting-title">
+          <h2 id="troubleshooting-title">Troubleshooting and compatibility</h2>
+          <dl>
+            <dt><strong>Why does the Apply action not resolve?</strong></dt>
+            <dd>Check the selected edition’s exact package ID and your manifest queries. The installed build may predate Direct Apply; offer <a href="#manual-setup">manual setup</a> when resolution or launch fails.</dd>
+            <dt><strong>Why is my installed pack missing or rejected?</strong></dt>
+            <dd>Check that the pack is enabled, declares a supported discovery activity, and supplies valid icon resources. Send the installed app ID as a String extra, not a label, activity name, or source namespace.</dd>
+            <dt><strong>Why do some icons or clock hands stay unchanged?</strong></dt>
+            <dd>Verify the exact launch activity and drawable names. Dynamic clocks need hand-layer metadata and matching artwork. Missing or malformed artwork uses a fallback; a successful Apply result confirms the selection.</dd>
+          </dl>
         </section>
       </div>
     </div>
