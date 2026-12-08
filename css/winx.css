@@ -122,6 +122,8 @@ h3 { font-size: 1.55rem; }
 }
 .feature-promo { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
 .feature-promo img { border-radius: 1rem; }
+.film-link { display: block; border-radius: 1rem; }
+.film-link span { display: block; margin-top: .55rem; }
 .redmond-photos {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
