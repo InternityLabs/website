@@ -167,6 +167,7 @@ h3 { font-size: 1.55rem; }
 .contact-details dt { font-weight: 700; }
 .contact-details dd { margin: 0 0 .65rem; }
 .policy-content > p + section { margin-top: 1.5rem; }
+.policy-hero a { color: inherit; }
 .policy-date { margin-top: .65rem; color: #c4d3e2; font-size: .9rem; }
 .policy-layout {
   display: grid;
