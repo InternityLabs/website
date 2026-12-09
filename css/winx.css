@@ -240,8 +240,6 @@ h3 { font-size: 1.55rem; }
 .product-card h3 { font-size: clamp(1.55rem, 3vw, 2.25rem); }
 .product-card h4 { margin: 0; }
 .collection-card > img { aspect-ratio: 16 / 9; }
-.film-list summary { cursor: pointer; color: var(--dark-teal); font-weight: 650; }
-.film-list ul { margin: .5rem 0 0; padding-left: 1.25rem; }
 .product-card p { color: var(--muted); }
 .product-card p.product-category { color: var(--dark-teal); font-size: .9rem; font-weight: 700; }
 .product-card .actions { align-items: center; margin-top: auto; padding-top: .6rem; }
