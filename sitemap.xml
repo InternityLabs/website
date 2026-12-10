@@ -45,4 +45,10 @@
     <lastmod>2026-12-04</lastmod>
     <changefreq>monthly</changefreq>
   </url>
+  <url>
+    <loc>https://www.internitylabs.com/privacy-pineshelf.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
 </urlset>
